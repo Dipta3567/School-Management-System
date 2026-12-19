@@ -29,8 +29,8 @@ Office staff sign in and run the school from the browser. They can create classe
 The fastest way to try the app, without installing MySQL. For the full MySQL setup, see [Getting started](#getting-started).
 
 ```bash
-git clone <your-repo-url> school-management
-cd school-management
+git clone https://github.com/Dipta3567/School-Management-System.git
+cd School-Management-System
 python -m venv venv
 venv\Scripts\activate            # macOS / Linux: source venv/bin/activate
 pip install -r requirements.txt
@@ -82,8 +82,8 @@ Open <http://127.0.0.1:8000>. Sign in with `office@example.com` / `demo1234`.
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repo-url>
-cd school-management
+git clone https://github.com/Dipta3567/School-Management-System.git
+cd School-Management-System
 ```
 
 ### 2. Create a virtual environment and install dependencies
