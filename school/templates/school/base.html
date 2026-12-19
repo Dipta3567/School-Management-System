@@ -1,0 +1,67 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ school.name }} School Management{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f1c3d'/%3E%3Cpath d='M5 13 16 6l11 7z' fill='%238b6cff'/%3E%3Crect x='8' y='14' width='16' height='12' fill='%238b6cff'/%3E%3Crect x='14' y='19' width='4' height='7' fill='%233dd68c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'school/styles.css' %}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+
+  <header class="site-head">
+    <div class="wrap head-inner">
+      <a class="logo" href="{% url 'school:home' %}" aria-label="Home">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M5 16 20 7l15 9z" class="lg-body"></path>
+          <rect x="9" y="17" width="22" height="16" rx="1" class="lg-body"></rect>
+          <rect x="17" y="24" width="6" height="9" class="lg-door"></rect>
+          <rect x="11.5" y="20" width="4" height="4" class="lg-dot"></rect>
+          <rect x="24.5" y="20" width="4" height="4" class="lg-dot"></rect>
+        </svg>
+      </a>
+      <div class="head-text">
+        <h1>{{ school.name }} School Management</h1>
+        <p class="lede">{% if school.address %}{{ school.address }}. {% endif %}Classes, students, teachers, subjects, marks and results. Built with Django and MySQL.</p>
+      </div>
+      <div class="head-tools">
+        {% if user.is_authenticated %}
+          <form class="who" method="post" action="{% url 'school:sign_out' %}">
+            {% csrf_token %}
+            <span class="who-name"><span class="role-tag">Office</span> <strong>{{ user.first_name|default:user.email }}</strong></span>
+            <button type="submit" class="btn">Sign out</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    {% if user.is_authenticated %}
+      <nav class="wrap site-nav" aria-label="Main menu">
+        <div class="tabs">
+          {% for name, label in nav %}
+            <a class="tab" href="{% url name %}" {% if name == nav_current %}aria-current="page"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </div>
+      </nav>
+    {% endif %}
+  </header>
+
+  <main id="main" class="wrap">
+    <p class="notice" role="note"><strong>Practice project.</strong> Not connected to any real school. Use made-up names.</p>
+
+    {% if messages %}
+      <div class="flash-list" role="status">
+        {% for message in messages %}
+          <p class="msg {% if message.tags == 'success' %}ok{% elif message.tags == 'error' %}bad{% else %}warn{% endif %}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-foot wrap">
+    Rebuilt with Django and MySQL from a Python console School Management System.
+  </footer>
+</body>
+</html>

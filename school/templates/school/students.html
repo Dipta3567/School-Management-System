@@ -1,0 +1,50 @@
+{% extends "school/base.html" %}
+{% block title %}Students · {{ school.name }}{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="card">
+    <div class="card-head"><h2>Students</h2><p class="sub">{{ total }} in the school</p></div>
+    <form class="toolbar" method="get" role="search">
+      <label class="sr-only" for="q">Search by name or class</label>
+      <input type="search" id="q" name="q" value="{{ q }}" placeholder="Search by name or class">
+      <button type="submit" class="btn">Search</button>
+      {% if q %}<a class="btn ghost" href="{% url 'school:students' %}">Show all</a>{% endif %}
+    </form>
+    <div class="table-wrap">
+      <table class="users">
+        <thead><tr><th>Roll ID</th><th>Student</th><th>Class</th><th></th></tr></thead>
+        <tbody>
+          {% for s in rows %}
+            <tr>
+              <td class="mono">{{ s.roll_id }}</td>
+              <td class="name">{{ s.name }}</td>
+              <td><a class="linkish" href="{% url 'school:class_detail' s.classroom.pk %}">{{ s.classroom.name }}</a></td>
+              <td class="acts"><a class="btn small" href="{% url 'school:student_detail' s.pk %}">Open</a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty" colspan="4">{% if q %}No student matches "{{ q }}".{% else %}No students yet. Admit the first one below.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    {# Python: rahim = Student("Rahim", eight); school.student_admission(rahim) #}
+    <div class="card-head"><h2>Admit a student</h2></div>
+    {% if no_classes %}
+      <p class="help">Add a class first, on the <a class="linkish" href="{% url 'school:classes' %}">Classes</a> page.</p>
+    {% else %}
+      <form method="post" class="stack" novalidate>
+        {% csrf_token %}
+        {% include "school/_form_errors.html" %}
+        <div class="form-grid">
+          {% include "school/_field.html" with field=form.name %}
+          {% include "school/_field.html" with field=form.classroom %}
+        </div>
+        <div class="row-buttons"><button type="submit" class="btn primary">Admit the student</button></div>
+        <p class="help">The roll ID is the class name and the next number, like Eight--1.</p>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "school/base.html" %}
+{% block title %}{{ title }} · {{ school.name }}{% endblock %}
+{% block content %}
+<section class="card auth confirm">
+  <a class="btn ghost small back" href="{{ back }}">← Back</a>
+  <h2>{{ title }}</h2>
+  <p class="help">{{ intro }}</p>
+  {% if rows %}
+    <dl class="kv">
+      {% for label, value in rows %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+    </dl>
+  {% endif %}
+  {% if blocked %}
+    <div class="row-buttons"><a class="btn primary" href="{{ back }}">Go back</a></div>
+  {% else %}
+    <form method="post" class="stack" novalidate>
+      {% csrf_token %}
+      <div class="row-buttons">
+        <button type="submit" class="btn {% if danger %}danger-solid{% else %}primary{% endif %}">{{ button }}</button>
+        <a class="btn" href="{{ back }}">Not now</a>
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

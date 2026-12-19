@@ -1,0 +1,68 @@
+{% extends "school/base.html" %}
+{% block title %}Report · {{ school.name }}{% endblock %}
+{% block content %}
+{# Python: print(school), which ran School.__repr__() #}
+<section class="stack report">
+  <div class="card summary">
+    <div class="summary-top">
+      <div>
+        <p class="sub">School report</p>
+        <h2>{{ school.name }}</h2>
+        {% if school.address %}<p class="acct-line">{{ school.address }}</p>{% endif %}
+      </div>
+      <div class="row-buttons">
+        <a class="btn" href="{% url 'school:report_txt' %}">Download as text</a>
+      </div>
+    </div>
+    <p class="help">The whole school in one place. The text download uses the layout of the original console version. Use your browser's Print for paper.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>All classrooms and their students</h2></div>
+    {% for c in classes %}
+      <h3 class="report-class">{{ c.room.name }} <span class="sub">{{ c.students|length }} student{{ c.students|length|pluralize }}</span></h3>
+      <p>{% for s in c.students %}{{ s.name }} <span class="sub mono">{{ s.roll_id }}</span>{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">No students</span>{% endfor %}</p>
+    {% empty %}
+      <p class="muted">No classes yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Subjects and teachers by class</h2></div>
+    {% for c in classes %}
+      <h3 class="report-class">{{ c.room.name }}</h3>
+      <p>{% for s in c.subjects %}{{ s.name }} <span class="sub">({{ s.teacher.name }})</span>{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">No subjects</span>{% endfor %}</p>
+    {% empty %}
+      <p class="muted">No classes yet.</p>
+    {% endfor %}
+    <h3 class="report-class">All teachers</h3>
+    <p>{% for s in subject_teachers %}{{ s.name }} – {{ s.teacher.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">No subjects yet</span>{% endfor %}</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Students' results</h2></div>
+    {% for c in classes %}
+      <h3 class="report-class">{{ c.room.name }}</h3>
+      <div class="table-wrap">
+        <table class="results">
+          <thead><tr><th>Roll ID</th><th>Student</th>{% for s in c.subjects %}<th class="num">{{ s.name }}</th>{% endfor %}<th>Final</th></tr></thead>
+          <tbody>
+            {% for r in c.results %}
+              <tr>
+                <td class="mono">{{ r.student.roll_id }}</td>
+                <td>{{ r.student.name }}</td>
+                {% for subject, marks, grade in r.lines %}<td class="num">{% if marks is not None %}{{ marks }} {% include "school/_grade.html" %}{% else %}<span class="muted">–</span>{% endif %}</td>{% endfor %}
+                <td>{% include "school/_result_cell.html" %}</td>
+              </tr>
+            {% empty %}
+              <tr><td class="empty" colspan="{{ c.subjects|length|add:3 }}">No students.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% empty %}
+      <p class="muted">No classes yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

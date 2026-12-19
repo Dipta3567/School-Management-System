@@ -1,0 +1,35 @@
+{% extends "school/base.html" %}
+{% block content %}
+<section class="card auth">
+  {% if first %}
+    <h2>Make the first office account</h2>
+    <p class="help">There are no accounts yet. The first one is made here; after that, more can be added from Settings. One email can have one account.</p>
+    <form method="post" class="stack" novalidate>
+      {% csrf_token %}
+      {% include "school/_form_errors.html" %}
+      {% include "school/_field.html" with field=form.name %}
+      {% include "school/_field.html" with field=form.email %}
+      {% include "school/_field.html" with field=form.password1 %}
+      {% include "school/_field.html" with field=form.password2 %}
+      <div class="row-buttons"><button type="submit" class="btn primary">Make the account</button></div>
+    </form>
+    <p class="help">Want a ready-made school to try? Run <code class="mono">python manage.py seed_demo</code> instead.</p>
+  {% else %}
+    <h2>Office sign in</h2>
+    <form method="post" class="stack" novalidate>
+      {% csrf_token %}
+      {% include "school/_form_errors.html" %}
+      {% include "school/_field.html" with field=form.email %}
+      {% include "school/_field.html" with field=form.password %}
+      <div class="row-buttons"><button type="submit" class="btn primary">Sign in</button></div>
+    </form>
+    {% if demo_ready %}
+      <div class="demo-card">
+        <p class="demo-label">Demo account (made up, for practice)</p>
+        <p class="mono">{{ demo.email }} <span class="muted">password</span> {{ demo.password }}</p>
+        <p class="help">To put the demo back as it was, run <code class="mono">python manage.py seed_demo --reset</code>.</p>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "school/base.html" %}
+{% block title %}Subjects · {{ school.name }}{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="card">
+    <div class="card-head"><h2>Subjects and teachers</h2><p class="sub">Python: Subject("Bangla", abul) and school.add_teacher(bangla)</p></div>
+    <div class="table-wrap">
+      <table class="users">
+        <thead><tr><th>Subject</th><th>Teacher</th><th>Classes</th><th class="num">Full marks</th><th class="num">Pass marks</th><th></th></tr></thead>
+        <tbody>
+          {% for s in rows %}
+            <tr>
+              <td class="name">{{ s.name }}</td>
+              <td>{{ s.teacher.name }}</td>
+              <td>{% for cs in s.class_subjects.all %}<a class="linkish" href="{% url 'school:class_detail' cs.classroom.pk %}?tab=subjects">{{ cs.classroom.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">No class yet</span>{% endfor %}</td>
+              <td class="num">{{ s.MAX_MARKS }}</td>
+              <td class="num">{{ s.PASS_MARKS }}</td>
+              <td class="acts">
+                <a class="btn small" href="{% url 'school:subject_edit' s.pk %}">Change</a>
+                <a class="btn small danger" href="{% url 'school:subject_delete' s.pk %}">Remove</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty" colspan="6">No subjects yet. Add the first one below.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Add a subject</h2></div>
+    {% if no_teachers %}
+      <p class="help">Every subject needs a teacher. Add a teacher first, on the <a class="linkish" href="{% url 'school:teachers' %}">Teachers</a> page.</p>
+    {% else %}
+      <form method="post" class="stack" novalidate>
+        {% csrf_token %}
+        {% include "school/_form_errors.html" %}
+        <div class="form-grid">
+          {% include "school/_field.html" with field=form.name %}
+          {% include "school/_field.html" with field=form.teacher %}
+        </div>
+        <div class="row-buttons"><button type="submit" class="btn primary">Add the subject</button></div>
+        <p class="help">Then add it to classes from each class's Subjects tab. One teacher teaches a subject in every class.</p>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

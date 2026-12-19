@@ -1,0 +1,9 @@
+{# The final result of one student. Use: include with r=result #}
+{% if r.ready %}
+  {% include "school/_grade.html" with grade=r.grade %} <span class="mono">{{ r.gpa_text }}</span>
+  {% if r.failed %}<span class="sub">failed {% for s in r.failed %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+{% elif r.lines %}
+  <span class="badge">Pending</span> <span class="sub">no marks for {% for s in r.missing %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+{% else %}
+  <span class="badge">No subjects</span>
+{% endif %}

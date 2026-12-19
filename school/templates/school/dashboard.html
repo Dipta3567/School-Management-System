@@ -1,0 +1,51 @@
+{% extends "school/base.html" %}
+{% load school_extras %}
+{% block content %}
+<section class="stack">
+  <div class="stats">
+    <a class="stat" href="{% url 'school:classes' %}"><p class="sub">Classes</p><p class="big">{{ counts.classes }}</p></a>
+    <a class="stat" href="{% url 'school:students' %}"><p class="sub">Students</p><p class="big">{{ counts.students }}</p></a>
+    <a class="stat" href="{% url 'school:teachers' %}"><p class="sub">Teachers</p><p class="big">{{ counts.teachers }}</p></a>
+    <a class="stat" href="{% url 'school:subjects' %}"><p class="sub">Subjects</p><p class="big">{{ counts.subjects }}</p></a>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Classes</h2><a class="btn small" href="{% url 'school:classes' %}">Add a class</a></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Class</th><th class="num">Students</th><th class="num">Subjects</th><th class="num">Results ready</th><th class="num">Passed</th><th>First in class</th></tr></thead>
+        <tbody>
+          {% for c in rooms %}
+            <tr>
+              <td><a class="linkish strong" href="{% url 'school:class_detail' c.room.pk %}">{{ c.room.name }}</a></td>
+              <td class="num">{{ c.students }}</td>
+              <td class="num">{{ c.subjects }}</td>
+              <td class="num">{{ c.ready }} of {{ c.students }}</td>
+              <td class="num">{{ c.passed }}</td>
+              <td>{% if c.top %}{{ c.top.student.name }} <span class="sub">{{ c.top.student.roll_id }}</span> {% include "school/_grade.html" with grade=c.top.grade %} <span class="mono">{{ c.top.gpa_text }}</span>{% else %}<span class="muted">No results yet</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty" colspan="6">No classes yet. <a class="linkish" href="{% url 'school:classes' %}">Add the first class</a>, then teachers, subjects and students.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Top students in the school</h2><p class="sub">Best GPA first, then the most total marks</p></div>
+    {% if best %}
+      <ol class="merit">
+        {% for r in best %}
+          <li><a class="linkish" href="{% url 'school:student_detail' r.student.pk %}">{{ r.student.name }}</a>
+            <span class="sub">{{ r.student.roll_id }}</span>
+            {% include "school/_grade.html" with grade=r.grade %} <span class="mono">GPA {{ r.gpa_text }}</span>
+            <span class="sub">{{ r.total }} marks</span></li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="help">No results yet. A student's result is ready when they have a mark in every subject of their class. Give marks on a class's Marks tab.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "school/base.html" %}
+{% block title %}Teachers · {{ school.name }}{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="card">
+    <div class="card-head"><h2>Teachers</h2><p class="sub">Python: Teacher("Abul Khan")</p></div>
+    <div class="table-wrap">
+      <table class="users">
+        <thead><tr><th>Teacher</th><th>Teaches</th><th></th></tr></thead>
+        <tbody>
+          {% for t in rows %}
+            <tr>
+              <td class="name">{{ t.name }}</td>
+              <td>
+                {% for s in t.subjects.all %}
+                  <span class="strong">{{ s.name }}</span>{% with rooms=s.class_subjects.all %}{% if rooms %} <span class="sub">({% for cs in rooms %}{{ cs.classroom.name }}{% if not forloop.last %}, {% endif %}{% endfor %})</span>{% endif %}{% endwith %}{% if not forloop.last %}; {% endif %}
+                {% empty %}<span class="muted">No subjects yet</span>{% endfor %}
+              </td>
+              <td class="acts">
+                <a class="btn small" href="{% url 'school:teacher_edit' t.pk %}">Rename</a>
+                <a class="btn small danger" href="{% url 'school:teacher_delete' t.pk %}">Remove</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty" colspan="3">No teachers yet. Add the first one below.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Add a teacher</h2></div>
+    <form method="post" class="stack" novalidate>
+      {% csrf_token %}
+      {% include "school/_form_errors.html" %}
+      {% include "school/_field.html" with field=form.name %}
+      <div class="row-buttons"><button type="submit" class="btn primary">Add the teacher</button></div>
+      <p class="help">Then give them a subject on the <a class="linkish" href="{% url 'school:subjects' %}">Subjects</a> page.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

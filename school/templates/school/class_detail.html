@@ -1,0 +1,167 @@
+{% extends "school/base.html" %}
+{% load school_extras %}
+{% block title %}Class {{ room.name }} · {{ school.name }}{% endblock %}
+{% block content %}
+<section>
+  <div class="card summary">
+    <div class="summary-top">
+      <div>
+        <p class="sub"><a class="linkish" href="{% url 'school:classes' %}">Classes</a> / Class</p>
+        <h2>{{ room.name }}</h2>
+      </div>
+      <div class="row-buttons">
+        <a class="btn small" href="{% url 'school:class_edit' room.pk %}">Rename</a>
+        <a class="btn small danger" href="{% url 'school:class_delete' room.pk %}">Remove</a>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Students</dt><dd>{{ students|length }}</dd></div>
+      <div><dt>Subjects</dt><dd>{{ subjects|length }}</dd></div>
+      <div><dt>Marks entered</dt><dd>{{ marks_count }} of {% widthratio students|length 1 subjects|length %}</dd></div>
+    </dl>
+  </div>
+
+  <div class="card action-card">
+    <nav class="tabs" aria-label="Class {{ room.name }}">
+      {% for key, label in tabs %}
+        <a class="tab" href="?tab={{ key }}" {% if key == tab %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if tab == "subjects" %}
+      {# Python: eight.add_subjects(bangla) #}
+      <div class="table-wrap action-form">
+        <table class="users">
+          <thead><tr><th>Subject</th><th>Teacher</th><th></th></tr></thead>
+          <tbody>
+            {% for s in subjects %}
+              <tr>
+                <td class="name">{{ s.name }}</td>
+                <td>{{ s.teacher.name }}</td>
+                <td class="acts"><a class="btn small danger" href="{% url 'school:class_subject_remove' room.pk s.pk %}">Take out</a></td>
+              </tr>
+            {% empty %}
+              <tr><td class="empty" colspan="3">Class {{ room.name }} takes no subjects yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if subject_form.fields.subject.queryset.exists %}
+        <form method="post" class="stack action-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_subject">
+          {% include "school/_form_errors.html" with form=subject_form %}
+          {% include "school/_field.html" with field=subject_form.subject %}
+          <div class="row-buttons"><button type="submit" class="btn primary">Add to class {{ room.name }}</button></div>
+        </form>
+      {% else %}
+        <p class="help action-form">Every subject is already in this class, or there are none yet. <a class="linkish" href="{% url 'school:subjects' %}">Add a subject</a> first.</p>
+      {% endif %}
+
+    {% elif tab == "marks" %}
+      {# New: type real marks. Python only had random ones from Teacher.evaluate_exam() #}
+      <div class="action-form stack">
+        {% if not subjects %}
+          <p class="help">Add subjects to the class first, on the <a class="linkish" href="?tab=subjects">Subjects</a> tab.</p>
+        {% elif not students %}
+          <p class="help">Admit students first, on the <a class="linkish" href="?tab=students">Students</a> tab.</p>
+        {% else %}
+          <div class="segmented" role="group" aria-label="Subject">
+            {% for s in subjects %}
+              <a class="seg-link" href="?tab=marks&amp;subject={{ s.pk }}" {% if s.pk == sheet_subject.pk %}aria-current="true"{% endif %}><span>{{ s.name }}</span></a>
+            {% endfor %}
+          </div>
+          <form method="post" class="stack" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_marks">
+            <input type="hidden" name="subject" value="{{ sheet_subject.pk }}">
+            <p class="help">{{ sheet_subject.name }}, taught by {{ sheet_subject.teacher.name }}. Marks are 0 to {{ max_marks }}; below {{ pass_marks }} is F. Leave a box empty for no mark.</p>
+            <div class="table-wrap">
+              <table class="marks-sheet">
+                <thead><tr><th>Roll ID</th><th>Student</th><th class="num">Marks</th><th>Saved grade</th></tr></thead>
+                <tbody>
+                  {% for s, f in sheet.rows %}
+                    <tr>
+                      <td class="mono">{{ s.roll_id }}</td>
+                      <td><label for="{{ f.id_for_label }}">{{ s.name }}</label></td>
+                      <td class="num{% if f.errors %} has-error{% endif %}">{{ f }}{% for e in f.errors %}<p class="error">{{ e }}</p>{% endfor %}</td>
+                      <td>{% include "school/_grade.html" with grade=saved_grades|get_item:s.pk %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div class="row-buttons"><button type="submit" class="btn primary">Save {{ sheet_subject.name }} marks</button></div>
+          </form>
+          <div class="quick">
+            <p class="help">In a hurry? <a class="linkish" href="{% url 'school:class_exam' room.pk %}">Run the quick exam</a>: every teacher gives a random mark from {{ quick_low }} to {{ quick_high }}, like the original console version.</p>
+          </div>
+        {% endif %}
+      </div>
+
+    {% elif tab == "results" %}
+      {# Python: print(school), the "Students Result" part #}
+      <div class="action-form stack">
+        <p class="help">A result is ready when a student has a mark in every subject. GPA is the average grade point; an F in any subject makes the final grade F. {{ ready_count }} of {{ results|length }} ready.</p>
+        <div class="table-wrap">
+          <table class="results">
+            <thead>
+              <tr><th class="num">Pos.</th><th>Roll ID</th><th>Student</th>
+                {% for s in subjects %}<th class="num">{{ s.name }}</th>{% endfor %}
+                <th class="num">Total</th><th>Final</th></tr>
+            </thead>
+            <tbody>
+              {% for r in results %}
+                <tr>
+                  <td class="num">{% if r.position %}{{ r.position|ordinal }}{% else %}<span class="muted">–</span>{% endif %}</td>
+                  <td class="mono">{{ r.student.roll_id }}</td>
+                  <td><a class="linkish" href="{% url 'school:student_detail' r.student.pk %}">{{ r.student.name }}</a></td>
+                  {% for subject, marks, grade in r.lines %}
+                    <td class="num">{% if marks is not None %}{{ marks }} {% include "school/_grade.html" with grade=grade %}{% else %}<span class="muted">–</span>{% endif %}</td>
+                  {% endfor %}
+                  <td class="num">{{ r.total }}</td>
+                  <td>{% include "school/_result_cell.html" %}</td>
+                </tr>
+              {% empty %}
+                <tr><td class="empty" colspan="{{ subjects|length|add:5 }}">No students in class {{ room.name }} yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="row-buttons">
+          <a class="btn" href="?tab=marks">Enter marks</a>
+          <a class="btn" href="{% url 'school:class_exam' room.pk %}">Quick exam (random marks)</a>
+        </div>
+      </div>
+
+    {% else %}
+      {# Python: Student("Rahim", eight) and school.student_admission(rahim) #}
+      <div class="table-wrap action-form">
+        <table class="users">
+          <thead><tr><th>Roll ID</th><th>Student</th><th>Result</th><th></th></tr></thead>
+          <tbody>
+            {% for r in results %}
+              <tr>
+                <td class="mono">{{ r.student.roll_id }}</td>
+                <td class="name">{{ r.student.name }}</td>
+                <td>{% include "school/_result_cell.html" %}</td>
+                <td class="acts"><a class="btn small" href="{% url 'school:student_detail' r.student.pk %}">Open</a></td>
+              </tr>
+            {% empty %}
+              <tr><td class="empty" colspan="4">No students in class {{ room.name }} yet. Admit the first one below.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <form method="post" class="stack action-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="admit">
+        {% include "school/_form_errors.html" with form=admit_form %}
+        {% include "school/_field.html" with field=admit_form.name %}
+        <div class="row-buttons"><button type="submit" class="btn primary">Admit to class {{ room.name }}</button></div>
+        <p class="help">The next roll ID is <span class="mono">{{ room.name }}--{{ room.next_roll }}</span>. Roll numbers are never given twice.</p>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

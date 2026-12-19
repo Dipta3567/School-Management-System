@@ -1,0 +1,35 @@
+{% extends "school/base.html" %}
+{% block title %}Classes · {{ school.name }}{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="card">
+    <div class="card-head"><h2>Classes</h2><p class="sub">Python: Classroom("Eight") and school.add_classroom(eight)</p></div>
+    <div class="table-wrap">
+      <table class="users">
+        <thead><tr><th>Class</th><th class="num">Students</th><th class="num">Subjects</th><th></th></tr></thead>
+        <tbody>
+          {% for room in rooms %}
+            <tr>
+              <td class="name"><a class="linkish strong" href="{% url 'school:class_detail' room.pk %}">{{ room.name }}</a></td>
+              <td class="num">{{ room.n_students }}</td>
+              <td class="num">{{ room.n_subjects }}</td>
+              <td class="acts"><a class="btn small" href="{% url 'school:class_detail' room.pk %}">Open</a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty" colspan="4">No classes yet. Add the first one below.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Add a class</h2></div>
+    <form method="post" class="stack" novalidate>
+      {% csrf_token %}
+      {% include "school/_form_errors.html" %}
+      {% include "school/_field.html" with field=form.name %}
+      <div class="row-buttons"><button type="submit" class="btn primary">Add the class</button></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

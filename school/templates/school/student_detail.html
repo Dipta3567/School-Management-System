@@ -1,0 +1,65 @@
+{% extends "school/base.html" %}
+{% load school_extras %}
+{% block title %}{{ student.name }} · {{ school.name }}{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="card summary">
+    <div class="summary-top">
+      <div>
+        <p class="sub"><a class="linkish" href="{% url 'school:class_detail' student.classroom.pk %}">Class {{ student.classroom.name }}</a> / Student</p>
+        <h2>{{ student.name }}</h2>
+        <p class="acct-line"><span class="badge mono">{{ student.roll_id }}</span></p>
+      </div>
+      <div class="balance-box">
+        <p class="sub">Final grade</p>
+        {% if result.ready %}
+          <p class="big">{{ result.grade }} <span class="mono">{{ result.gpa_text }}</span></p>
+        {% else %}
+          <p class="big muted">Not yet</p>
+        {% endif %}
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Position in class</dt><dd>{% if result.position %}{{ result.position|ordinal }} of {{ class_size }}{% else %}–{% endif %}</dd></div>
+      <div><dt>Total marks</dt><dd>{{ result.total }}</dd></div>
+      <div><dt>Subjects marked</dt><dd>{{ result.marked }} of {{ result.lines|length }}</dd></div>
+    </dl>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Marks</h2><p class="sub">Python: student.marks and student.subject_grade</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Subject</th><th>Teacher</th><th class="num">Marks</th><th>Grade</th></tr></thead>
+        <tbody>
+          {% for subject, marks, grade in result.lines %}
+            <tr>
+              <td>{{ subject.name }}</td>
+              <td>{{ subject.teacher.name }}</td>
+              <td class="num">{% if marks is not None %}{{ marks }}{% else %}<span class="muted">no mark yet</span>{% endif %}</td>
+              <td>{% include "school/_grade.html" %}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty" colspan="4">Class {{ student.classroom.name }} takes no subjects yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="help">{{ result.summary }}</p>
+    <div class="row-buttons"><a class="btn" href="{% url 'school:class_detail' student.classroom.pk %}?tab=marks">Enter marks</a></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Change the name</h2></div>
+    <form method="post" class="stack" novalidate>
+      {% csrf_token %}
+      {% include "school/_form_errors.html" %}
+      {% include "school/_field.html" with field=form.name %}
+      <div class="row-buttons">
+        <button type="submit" class="btn primary">Save</button>
+        <a class="btn danger" href="{% url 'school:student_delete' student.pk %}">Remove the student</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

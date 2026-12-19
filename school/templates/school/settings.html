@@ -1,0 +1,44 @@
+{% extends "school/base.html" %}
+{% block title %}Settings · {{ school.name }}{% endblock %}
+{% block content %}
+<section class="stack">
+  <div class="card">
+    {# Python: school = School("Abc", "Dhaka") #}
+    <div class="card-head"><h2>The school</h2></div>
+    <form method="post" class="stack" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="school">
+      {% include "school/_form_errors.html" with form=school_form %}
+      <div class="form-grid">
+        {% include "school/_field.html" with field=school_form.name %}
+        {% include "school/_field.html" with field=school_form.address %}
+      </div>
+      <div class="row-buttons"><button type="submit" class="btn primary">Save</button></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Office accounts</h2><p class="sub">Everyone here can change everything</p></div>
+    <ul class="admin-list">
+      {% for a in accounts %}
+        <li><strong>{{ a.first_name|default:a.email }}</strong> <span class="mono sub">{{ a.email }}</span>{% if a.pk == user.pk %} <span class="badge on you">You</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <details class="learn" {% if account_form.errors %}open{% endif %}>
+      <summary>Add an office account</summary>
+      <form method="post" class="stack" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="account">
+        {% include "school/_form_errors.html" with form=account_form %}
+        <div class="form-grid">
+          {% include "school/_field.html" with field=account_form.name %}
+          {% include "school/_field.html" with field=account_form.email %}
+          {% include "school/_field.html" with field=account_form.password1 %}
+          {% include "school/_field.html" with field=account_form.password2 %}
+        </div>
+        <div class="row-buttons"><button type="submit" class="btn primary">Make the account</button></div>
+      </form>
+    </details>
+  </div>
+</section>
+{% endblock %}
